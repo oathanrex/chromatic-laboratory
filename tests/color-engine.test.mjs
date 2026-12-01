@@ -123,3 +123,12 @@ test('oklchToRgb handles extreme lightness bounds', () => {
   assert.deepEqual(oklchToRgb(1, 0.2, 165), { r: 255, g: 255, b: 255 });
   assert.equal(formatOklch(0.65, 0.16, 165, 0.5), 'oklch(0.65 0.16 165 / 50%)');
 });
+
+test('hexToOklch zeroes chroma and hue on achromatic colors', () => {
+  const white = hexToOklch('#FFFFFF');
+  assert.equal(white.c, 0);
+  assert.equal(white.h, 0);
+  const gray = hexToOklch('#808080');
+  assert.equal(gray.c, 0);
+  assert.equal(gray.h, 0);
+});

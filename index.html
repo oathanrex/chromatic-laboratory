@@ -13,7 +13,7 @@
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
   <title>Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator</title>
-  <link rel="stylesheet" href="./styles.css?v=2.1">
+  <link rel="stylesheet" href="./styles.css?v=2.2">
 </head>
 
 <body>
@@ -34,8 +34,8 @@
           <span class="gamut-badge__dot" aria-hidden="true"></span>
           <span id="headerGamutText">sRGB</span>
         </span>
-        <button type="button" id="previewThemeBtn" class="btn btn--secondary" aria-label="Toggle UI preview theme">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" id="appThemeBtn" class="btn btn--secondary" aria-label="Toggle application Dark or Light theme">
+          <svg id="appThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="5" />
             <line x1="12" y1="1" x2="12" y2="3" />
             <line x1="12" y1="21" x2="12" y2="23" />
@@ -46,7 +46,7 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
-          <span id="previewThemeLabel">Preview: Light</span>
+          <span id="appThemeLabel">Theme: Dark</span>
         </button>
         <button type="button" id="shareBtn" class="btn btn--primary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -199,8 +199,14 @@
         <!-- Live UI Component Preview -->
         <section aria-labelledby="uiPreviewHeading">
           <div class="section-head">
-            <h2 id="uiPreviewHeading" class="section-title">Live UI Component Preview</h2>
-            <span class="section-sub">Buttons, typography, brand &amp; subtle surfaces using generated scale</span>
+            <div>
+              <h2 id="uiPreviewHeading" class="section-title">Live UI Component Preview</h2>
+              <span class="section-sub">Buttons, typography, brand &amp; subtle surfaces using generated scale</span>
+            </div>
+            <div class="seg-toggle" role="group" aria-label="UI Preview surface theme">
+              <button type="button" id="previewLightBtn" class="seg-toggle__btn" data-preview="light" aria-pressed="true">Light Surface</button>
+              <button type="button" id="previewDarkBtn" class="seg-toggle__btn" data-preview="dark" aria-pressed="false">Dark Surface</button>
+            </div>
           </div>
           <div id="uiPreviewGrid" class="preview-grid"></div>
         </section>
@@ -322,7 +328,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" data-open="false"></div>
 
-  <script type="module" src="./js/app.js?v=2.1"></script>
+  <script type="module" src="./js/app.js?v=2.2"></script>
 </body>
 
 </html>

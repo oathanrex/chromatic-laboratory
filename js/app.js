@@ -23,6 +23,7 @@ import {
   normalizeHue,
   oklchToHex,
   oklchToP3Css,
+  oklchToRgb,
   round,
 } from './color-engine.js';
 import { EXPORT_FORMATS, generateExport } from './exporters.js';
@@ -35,6 +36,7 @@ const state = {
   selectedStep: 500,
   exportFormat: 'tailwind4',
   tokenPrefix: 'brand',
+  appTheme: 'dark',
   previewTheme: 'light',
   blendMode: 'multiply',
   blendLightBg: true,
@@ -91,6 +93,7 @@ function saveState() {
         scaleGamut: state.scaleGamut,
         exportFormat: state.exportFormat,
         tokenPrefix: state.tokenPrefix,
+        appTheme: state.appTheme,
         previewTheme: state.previewTheme,
       })
     );
@@ -100,6 +103,21 @@ function saveState() {
 }
 
 function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved?.color) state.color = normalizeColor(saved.color);
+      if (saved?.scaleGamut === 'srgb' || saved?.scaleGamut === 'p3') state.scaleGamut = saved.scaleGamut;
+      if (saved?.exportFormat && EXPORT_FORMATS[saved.exportFormat]) state.exportFormat = saved.exportFormat;
+      if (typeof saved?.tokenPrefix === 'string' && saved.tokenPrefix.trim()) state.tokenPrefix = saved.tokenPrefix.trim();
+      if (saved?.appTheme === 'dark' || saved?.appTheme === 'light') state.appTheme = saved.appTheme;
+      if (saved?.previewTheme === 'dark' || saved?.previewTheme === 'light') state.previewTheme = saved.previewTheme;
+    }
+  } catch {
+    // Ignore corrupted storage
+  }
+
   const params = new URLSearchParams(window.location.search);
   const hexParam = params.get('hex') || params.get('color');
   if (hexParam && isValidHex(hexParam)) {
@@ -116,21 +134,18 @@ function loadInitialState() {
       c: c !== null ? Number(c) : DEFAULT_COLOR.c,
       h: h !== null ? Number(h) : DEFAULT_COLOR.h,
     });
-    return;
   }
+}
 
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (saved?.color) state.color = normalizeColor(saved.color);
-    if (saved?.scaleGamut === 'srgb' || saved?.scaleGamut === 'p3') state.scaleGamut = saved.scaleGamut;
-    if (saved?.exportFormat && EXPORT_FORMATS[saved.exportFormat]) state.exportFormat = saved.exportFormat;
-    if (typeof saved?.tokenPrefix === 'string' && saved.tokenPrefix.trim()) state.tokenPrefix = saved.tokenPrefix.trim();
-    if (saved?.previewTheme === 'dark' || saved?.previewTheme === 'light') state.previewTheme = saved.previewTheme;
-  } catch {
-    // Ignore corrupted storage
-  }
+function renderAppTheme() {
+  const isLight = state.appTheme === 'light';
+  document.documentElement.dataset.theme = state.appTheme;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f5f8' : '#08080c');
+  $('appThemeLabel').textContent = isLight ? 'Theme: Light' : 'Theme: Dark';
+  $('appThemeIcon').innerHTML = isLight
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />'
+    : '<circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />';
 }
 
 function recomputeScales() {
@@ -393,7 +408,8 @@ function renderWcag() {
 function renderUiPreview() {
   const sc = state.scale;
   const isLight = state.previewTheme === 'light';
-  $('previewThemeLabel').textContent = `Preview: ${isLight ? 'Light' : 'Dark'}`;
+  $('previewLightBtn').setAttribute('aria-pressed', String(isLight));
+  $('previewDarkBtn').setAttribute('aria-pressed', String(!isLight));
 
   const bg = isLight ? sc[50] : sc[900];
   const subtle = isLight ? sc[100] : sc[800];
@@ -506,34 +522,42 @@ function renderInterpolationAndBlend() {
   const c1 = formatOklch(l, c, h);
   const c2 = formatOklch(l, c, h2);
 
+  const rgb1 = oklchToRgb(l, c, h);
+  const rgb2 = oklchToRgb(l, c, h2);
+
   const modes = [
     {
       name: 'OKLCH Shorter Hue',
       desc: 'Perceptual shortest arc around hue wheel',
       bg: `linear-gradient(to right in oklch shorter hue, ${c1}, ${c2})`,
-      calcHue: (t) => {
+      calcColor: (t) => {
         let d = h2 - h;
         if (d > 180) d -= 360;
         if (d < -180) d += 360;
-        return normalizeHue(h + d * t);
+        return formatOklch(l, c, normalizeHue(h + d * t));
       },
     },
     {
       name: 'OKLCH Longer Hue',
       desc: 'Full spectrum sweep across wheel',
       bg: `linear-gradient(to right in oklch longer hue, ${c1}, ${c2})`,
-      calcHue: (t) => {
+      calcColor: (t) => {
         let d = h2 - h;
         if (d > 0 && d <= 180) d -= 360;
         else if (d < 0 && d >= -180) d += 360;
-        return normalizeHue(h + d * t);
+        return formatOklch(l, c, normalizeHue(h + d * t));
       },
     },
     {
       name: 'sRGB Comparison',
       desc: 'Legacy sRGB linear mix (gray dead-zone)',
       bg: `linear-gradient(to right in srgb, ${c1}, ${c2})`,
-      calcHue: (t) => normalizeHue(h + (h2 - h) * t),
+      calcColor: (t) => {
+        const r = Math.round(rgb1.r + (rgb2.r - rgb1.r) * t);
+        const g = Math.round(rgb1.g + (rgb2.g - rgb1.g) * t);
+        const b = Math.round(rgb1.b + (rgb2.b - rgb1.b) * t);
+        return `rgb(${r}, ${g}, ${b})`;
+      },
     },
   ];
 
@@ -553,7 +577,7 @@ function renderInterpolationAndBlend() {
     for (let i = 0; i <= 8; i++) {
       const sw = document.createElement('div');
       sw.className = 'interp-card__step';
-      sw.style.backgroundColor = formatOklch(l, c, m.calcHue(i / 8));
+      sw.style.backgroundColor = m.calcColor(i / 8);
       steps.appendChild(sw);
     }
 
@@ -636,6 +660,7 @@ function updateChannel(channel, rawValue) {
   if (channel === 'l') state.color.l = round(clamp(val, 0, 1), 4);
   if (channel === 'c') state.color.c = round(clamp(val, 0, MAX_CHROMA), 4);
   if (channel === 'h') state.color.h = round(normalizeHue(val), 2);
+  $('hexError').textContent = '';
   scheduleRender();
 }
 
@@ -659,12 +684,14 @@ function bindEvents() {
 
   $('clampSrgbBtn').addEventListener('click', () => {
     state.color = gamutMap(state.color.l, state.color.c, state.color.h, 'srgb');
+    $('hexError').textContent = '';
     showToast('Snapped chroma to sRGB boundary');
     scheduleRender();
   });
 
   $('clampP3Btn').addEventListener('click', () => {
     state.color = gamutMap(state.color.l, state.color.c, state.color.h, 'p3');
+    $('hexError').textContent = '';
     showToast('Snapped chroma to Display-P3 boundary');
     scheduleRender();
   });
@@ -731,8 +758,22 @@ function bindEvents() {
     $('scaleStrip').querySelector(`[data-step="${state.selectedStep}"]`)?.focus();
   });
 
-  $('previewThemeBtn').addEventListener('click', () => {
-    state.previewTheme = state.previewTheme === 'light' ? 'dark' : 'light';
+  $('appThemeBtn').addEventListener('click', () => {
+    state.appTheme = state.appTheme === 'dark' ? 'light' : 'dark';
+    renderAppTheme();
+    saveState();
+  });
+
+  $('previewLightBtn').addEventListener('click', () => {
+    if (state.previewTheme === 'light') return;
+    state.previewTheme = 'light';
+    renderUiPreview();
+    saveState();
+  });
+
+  $('previewDarkBtn').addEventListener('click', () => {
+    if (state.previewTheme === 'dark') return;
+    state.previewTheme = 'dark';
     renderUiPreview();
     saveState();
   });
@@ -799,6 +840,7 @@ function init() {
     $('browserAlert').hidden = false;
   }
   loadInitialState();
+  renderAppTheme();
   $('tokenPrefixInput').value = state.tokenPrefix;
   bindEvents();
   scheduleRender();

@@ -272,12 +272,13 @@ export function hexToOklch(hex) {
   const rgb = hexToRgb(hex);
   const lab = rgbToOklab(rgb.r, rgb.g, rgb.b);
   const c = Math.sqrt(lab.a * lab.a + lab.b * lab.b);
-  let h = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
+  const isAchromatic = c < 0.0005;
+  let h = isAchromatic ? 0 : (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
   if (h < 0) h += 360;
   return {
     l: round(clamp(lab.L, 0, 1), 4),
-    c: round(c, 4),
-    h: round(h % 360, 2),
+    c: isAchromatic ? 0 : round(c, 4),
+    h: isAchromatic ? 0 : round(h % 360, 2),
   };
 }
 
@@ -356,6 +357,7 @@ export function generateScale(base, targetGamut = 'p3') {
 export function generateSemanticScale(base) {
   const b = normalizeColor(base);
   const lab = oklchToOklab(b.l, b.c, b.h);
+  const baseCss = formatOklch(b.l, b.c, b.h);
 
   return Object.freeze(
     SEMANTIC_SCALE_CONFIG.map((item) => {
@@ -366,8 +368,8 @@ export function generateSemanticScale(base) {
           l: b.l,
           c: b.c,
           h: b.h,
-          css: formatOklch(b.l, b.c, b.h),
-          mixCss: 'var(--color-base)',
+          css: baseCss,
+          mixCss: baseCss,
           hex: rgbToHex(rgb.r, rgb.g, rgb.b),
           gamut: getGamutStatus(b.l, b.c, b.h),
           fg: b.l > 0.6 ? 'dark' : 'light',
@@ -382,7 +384,7 @@ export function generateSemanticScale(base) {
       const mixedA = lab.a * baseWeight;
       const mixedB = lab.b * baseWeight;
       const mixedC = Math.sqrt(mixedA * mixedA + mixedB * mixedB);
-      const mixedH = mixedC > 0.0001 ? b.h : b.h;
+      const mixedH = b.h;
       const rgb = oklchToRgb(mixedL, mixedC, mixedH);
 
       return Object.freeze({
@@ -391,7 +393,7 @@ export function generateSemanticScale(base) {
         c: round(mixedC, 4),
         h: round(mixedH, 2),
         css: formatOklch(mixedL, mixedC, mixedH),
-        mixCss: `color-mix(in oklch, var(--color-base) ${100 - item.mixPercent}%, ${item.target})`,
+        mixCss: `color-mix(in oklch, ${baseCss} ${100 - item.mixPercent}%, ${item.target})`,
         hex: rgbToHex(rgb.r, rgb.g, rgb.b),
         gamut: getGamutStatus(mixedL, mixedC, mixedH),
         fg: mixedL > 0.6 ? 'dark' : 'light',
