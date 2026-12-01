@@ -58,26 +58,39 @@ function showToast(msg) {
   }, 2200);
 }
 
+function execCommandCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.focus({ preventScroll: true });
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 async function copyText(text, label = 'Copied') {
-  if (!text) return;
+  if (!text) return false;
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
       showToast(`${label} copied to clipboard`);
-      return;
+      return true;
     }
   } catch {
     // Fallback below
   }
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.setAttribute('readonly', '');
-  ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
-  document.body.appendChild(ta);
-  ta.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(ta);
-  showToast(ok ? `${label} copied to clipboard` : 'Copy failed');
+  const ok = execCommandCopy(text);
+  showToast(ok ? `${label} copied to clipboard` : 'Copy failed — please copy manually');
+  return ok;
 }
 
 function checkOklchSupport() {
@@ -119,6 +132,11 @@ function loadInitialState() {
   }
 
   const params = new URLSearchParams(window.location.search);
+  const gamutParam = params.get('gamut');
+  if (gamutParam === 'srgb' || gamutParam === 'p3') state.scaleGamut = gamutParam;
+  const prefixParam = params.get('prefix');
+  if (typeof prefixParam === 'string' && prefixParam.trim()) state.tokenPrefix = prefixParam.trim();
+
   const hexParam = params.get('hex') || params.get('color');
   if (hexParam && isValidHex(hexParam)) {
     state.color = hexToOklch(hexParam);
@@ -825,13 +843,33 @@ function bindEvents() {
     showToast(`Downloaded ${cfg.filename}`);
   });
 
-  $('shareBtn').addEventListener('click', () => {
+  let shareLabelTimer = null;
+  $('shareBtn').addEventListener('click', async () => {
     const url = new URL(window.location.href);
     url.search = '';
     url.searchParams.set('l', String(round(state.color.l, 3)));
     url.searchParams.set('c', String(round(state.color.c, 3)));
     url.searchParams.set('h', String(round(state.color.h, 1)));
-    copyText(url.toString(), 'Share URL');
+    if (state.scaleGamut !== 'p3') url.searchParams.set('gamut', state.scaleGamut);
+    if (state.tokenPrefix && state.tokenPrefix !== 'brand') url.searchParams.set('prefix', state.tokenPrefix);
+    const shareUrl = url.toString();
+
+    try {
+      window.history.replaceState(null, '', shareUrl);
+    } catch {
+      // Ignore on opaque/file origins
+    }
+
+    const copied = await copyText(shareUrl, 'Share URL');
+    clearTimeout(shareLabelTimer);
+    $('shareLabel').textContent = copied ? 'Link Copied!' : 'URL Updated';
+    shareLabelTimer = setTimeout(() => {
+      $('shareLabel').textContent = 'Share URL';
+    }, 1800);
+
+    if (!copied) {
+      window.prompt('Copy this shareable URL:', shareUrl);
+    }
   });
 }
 

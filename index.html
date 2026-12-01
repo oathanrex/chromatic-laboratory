@@ -13,7 +13,7 @@
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
   <title>Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator</title>
-  <link rel="stylesheet" href="./styles.css?v=2.2">
+  <link rel="stylesheet" href="./styles.css?v=2.3">
 </head>
 
 <body>
@@ -56,7 +56,7 @@
             <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
           </svg>
-          Share URL
+          <span id="shareLabel">Share URL</span>
         </button>
       </div>
     </header>
@@ -110,8 +110,8 @@
 
               <div class="gamut-panel" aria-live="polite">
                 <div class="gamut-panel__meta">
-                  <span id="gamutStatusLine">Inside sRGB &amp; Display-P3</span>
-                  <span id="gamutMaxLine">sRGB ≤ 0.13 | P3 ≤ 0.18</span>
+                  <span id="gamutStatusLine">Wide-gamut Display-P3 only</span>
+                  <span id="gamutMaxLine">sRGB ≤ 0.137 | P3 ≤ 0.187</span>
                 </div>
                 <div class="gamut-meter" aria-hidden="true">
                   <div id="meterSrgb" class="gamut-meter__srgb"></div>
@@ -328,7 +328,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" data-open="false"></div>
 
-  <script type="module" src="./js/app.js?v=2.2"></script>
+  <script type="module" src="./js/app.js?v=2.3"></script>
 </body>
 
 </html>
