@@ -13,7 +13,7 @@
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
   <title>Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2.1">
 </head>
 
 <body>
@@ -205,39 +205,38 @@
           <div id="uiPreviewGrid" class="preview-grid"></div>
         </section>
 
-        <!-- Hue Interpolation + Blend Mode Lab -->
-        <div class="grid-2">
-          <section aria-labelledby="interpHeading">
-            <div class="section-head">
-              <h2 id="interpHeading" class="section-title">Hue Interpolation</h2>
-              <span class="section-sub">Base → Complement (180°)</span>
-            </div>
-            <div id="interpGrid" class="interp-grid"></div>
-          </section>
+        <!-- Hue Interpolation (Full-width 3 columns) -->
+        <section aria-labelledby="interpHeading">
+          <div class="section-head">
+            <h2 id="interpHeading" class="section-title">Hue Interpolation</h2>
+            <span class="section-sub">Base &rarr; Complement (180&deg;)</span>
+          </div>
+          <div id="interpGrid" class="interp-grid"></div>
+        </section>
 
-          <section aria-labelledby="blendHeading">
-            <div class="section-head">
-              <h2 id="blendHeading" class="section-title">Blend Mode Lab</h2>
-              <div style="display:flex;gap:0.4rem;align-items:center;">
-                <select id="blendModeSelect" class="select-pill" aria-label="Select CSS blend mode">
-                  <option value="multiply">mix-blend: multiply</option>
-                  <option value="screen">mix-blend: screen</option>
-                  <option value="overlay">mix-blend: overlay</option>
-                  <option value="color-dodge">mix-blend: color-dodge</option>
-                  <option value="difference">mix-blend: difference</option>
-                </select>
-                <button type="button" id="blendBgBtn" class="btn btn--secondary btn--xs">Light BG</button>
-              </div>
+        <!-- Blend Mode Lab -->
+        <section aria-labelledby="blendHeading">
+          <div class="section-head">
+            <h2 id="blendHeading" class="section-title">Blend Mode Lab</h2>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <select id="blendModeSelect" class="select-pill" aria-label="Select CSS blend mode">
+                <option value="multiply">mix-blend: multiply</option>
+                <option value="screen">mix-blend: screen</option>
+                <option value="overlay">mix-blend: overlay</option>
+                <option value="color-dodge">mix-blend: color-dodge</option>
+                <option value="difference">mix-blend: difference</option>
+              </select>
+              <button type="button" id="blendBgBtn" class="btn btn--secondary btn--xs">Dark BG</button>
             </div>
-            <div id="blendStage" class="blend-stage">
-              <div class="blend-circles">
-                <div id="blendC1" class="blend-circle blend-circle--1"></div>
-                <div id="blendC2" class="blend-circle blend-circle--2"></div>
-                <div id="blendC3" class="blend-circle blend-circle--3"></div>
-              </div>
+          </div>
+          <div id="blendStage" class="blend-stage blend-stage--light">
+            <div class="blend-circles">
+              <div id="blendC1" class="blend-circle blend-circle--1"></div>
+              <div id="blendC2" class="blend-circle blend-circle--2"></div>
+              <div id="blendC3" class="blend-circle blend-circle--3"></div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
         <!-- Token Export Hub -->
         <section aria-labelledby="exportHeading">
@@ -323,7 +322,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" data-open="false"></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=2.1"></script>
 </body>
 
 </html>

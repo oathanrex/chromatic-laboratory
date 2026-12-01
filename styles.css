@@ -555,11 +555,11 @@ a {
 
 .gamut-panel__meta {
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.2rem;
   color: var(--tx-2);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 
 .gamut-panel__actions {
@@ -716,21 +716,22 @@ a {
 /* Swatch Inspector */
 .inspector {
   margin-top: 0.75rem;
-  padding: 1rem;
+  padding: 0.875rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 0.65rem;
 }
 
 .inspector__item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem;
   background: var(--surface-2);
   border-radius: var(--r-md);
   font-size: 0.75rem;
@@ -738,6 +739,9 @@ a {
 
 .inspector__label {
   color: var(--tx-3);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .inspector__val {
@@ -746,6 +750,7 @@ a {
   gap: 0.35rem;
   font-family: var(--mono);
   color: var(--tx);
+  white-space: nowrap;
 }
 
 /* Semantic Scale (Chromatic Laboratory Signature) */
@@ -921,8 +926,14 @@ a {
 /* Live UI Preview */
 .preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: 1fr;
   gap: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .ui-card {

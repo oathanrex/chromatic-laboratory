@@ -37,7 +37,7 @@ const state = {
   tokenPrefix: 'brand',
   previewTheme: 'light',
   blendMode: 'multiply',
-  blendLightBg: false,
+  blendLightBg: true,
   scale: null,
   semanticScale: null,
 };
@@ -151,11 +151,11 @@ function renderSidebar() {
   $('hexText').textContent = hex;
 
   $('sliderL').value = String(l);
-  $('inputL').value = String(round(l, 3));
+  if (document.activeElement !== $('inputL')) $('inputL').value = String(round(l, 3));
   $('sliderC').value = String(c);
-  $('inputC').value = String(round(c, 3));
+  if (document.activeElement !== $('inputC')) $('inputC').value = String(round(c, 3));
   $('sliderH').value = String(h);
-  $('inputH').value = String(round(h, 1));
+  if (document.activeElement !== $('inputH')) $('inputH').value = String(round(h, 1));
   $('scaleGamutSelect').value = state.scaleGamut;
 
   const cSlider = $('sliderC');
@@ -630,6 +630,7 @@ function scheduleRender() {
 }
 
 function updateChannel(channel, rawValue) {
+  if (typeof rawValue === 'string' && rawValue.trim() === '') return;
   const val = Number(rawValue);
   if (!Number.isFinite(val)) return;
   if (channel === 'l') state.color.l = round(clamp(val, 0, 1), 4);
@@ -639,13 +640,16 @@ function updateChannel(channel, rawValue) {
 }
 
 function bindEvents() {
-  for (const [sliderId, inputId, ch] of [
-    ['sliderL', 'inputL', 'l'],
-    ['sliderC', 'inputC', 'c'],
-    ['sliderH', 'inputH', 'h'],
+  for (const [sliderId, inputId, ch, decimals] of [
+    ['sliderL', 'inputL', 'l', 3],
+    ['sliderC', 'inputC', 'c', 3],
+    ['sliderH', 'inputH', 'h', 1],
   ]) {
     $(sliderId).addEventListener('input', (e) => updateChannel(ch, e.target.value));
     $(inputId).addEventListener('input', (e) => updateChannel(ch, e.target.value));
+    $(inputId).addEventListener('blur', (e) => {
+      e.target.value = String(round(state.color[ch], decimals));
+    });
   }
 
   $('scaleGamutSelect').addEventListener('change', (e) => {
