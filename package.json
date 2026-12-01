@@ -1,0 +1,11 @@
+{
+  "name": "chromatic-laboratory",
+  "version": "2.0.0",
+  "description": "Perceptually uniform OKLCH color system generator with Display-P3 gamut indicator, semantic scales, Tailwind v4 @theme, and W3C Design Tokens JSON.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "author": "Oathan Rex <oathanrex@gmail.com>",
+  "license": "MIT"
+}

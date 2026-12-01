@@ -4,1117 +4,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Professional OKLCH color system generator with semantic scales and production-ready CSS tokens.">
+  <meta name="description"
+    content="Chromatic Laboratory: Perceptually uniform OKLCH color system generator with Display-P3 gamut indicator, semantic scales, WCAG contrast auditing, Tailwind v4 @theme, and W3C Design Tokens JSON.">
+  <meta name="author" content="Oathan Rex">
   <meta name="theme-color" content="#08080c">
   <meta name="color-scheme" content="dark">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
-  <title>Chromatic Laboratory – OKLCH Color System Generator</title>
-
-  <style>
-    /* ==========================================================================
-       ROOT VARIABLES & DESIGN TOKENS
-       ========================================================================== */
-    :root {
-      /* Dynamic Colors - Updated via JavaScript */
-      --base-color: oklch(65% 0.200 165);
-      --complement-color: oklch(65% 0.200 345);
-      /* Tint Scale (Base mixed with white) */
-      --tint-1: color-mix(in oklch, var(--base-color) 90%, white);
-      --tint-2: color-mix(in oklch, var(--base-color) 80%, white);
-      --tint-3: color-mix(in oklch, var(--base-color) 70%, white);
-      --tint-4: color-mix(in oklch, var(--base-color) 60%, white);
-      /* Shade Scale (Base mixed with black) */
-      --shade-1: color-mix(in oklch, var(--base-color) 90%, black);
-      --shade-2: color-mix(in oklch, var(--base-color) 80%, black);
-      --shade-3: color-mix(in oklch, var(--base-color) 70%, black);
-      --shade-4: color-mix(in oklch, var(--base-color) 60%, black);
-      /* UI Color Palette */
-      --color-bg: #08080c;
-      --color-surface: #0e0e14;
-      --color-elevated: #16161e;
-      --color-border: #242432;
-      --color-text: #eaeaf2;
-      --color-text-secondary: #9090a8;
-      --color-text-muted: #58586e;
-      --color-success: #10b981;
-      --color-error: #ef4444;
-      --color-focus: #6366f1;
-      /* Spacing Scale */
-      --space-1: 0.25rem;
-      --space-2: 0.5rem;
-      --space-3: 0.75rem;
-      --space-4: 1rem;
-      --space-5: 1.25rem;
-      --space-6: 1.5rem;
-      --space-8: 2rem;
-      --space-10: 2.5rem;
-      --space-12: 3rem;
-      /* Typography Scale */
-      --font-xs: 0.75rem;
-      --font-sm: 0.875rem;
-      --font-base: 1rem;
-      --font-lg: 1.125rem;
-      --font-xl: 1.25rem;
-      --font-2xl: 1.5rem;
-      --font-3xl: 2rem;
-      /* Border Radius Scale */
-      --radius-sm: 0.25rem;
-      --radius-md: 0.5rem;
-      --radius-lg: 0.75rem;
-      --radius-xl: 1rem;
-      --radius-full: 9999px;
-      /* Animation */
-      --duration-fast: 150ms;
-      --duration-base: 200ms;
-      --duration-slow: 300ms;
-      --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
-      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* ==========================================================================
-       CSS RESET
-       ========================================================================== */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      -webkit-text-size-adjust: 100%;
-      -webkit-tap-highlight-color: transparent;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100dvh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: var(--font-base);
-      line-height: 1.6;
-      color: var(--color-text);
-      background-color: var(--color-bg);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    button,
-    input {
-      font: inherit;
-      color: inherit;
-      border: none;
-      background: none;
-    }
-
-    button {
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    img,
-    svg {
-      display: block;
-      max-width: 100%;
-    }
-
-    /* Focus Styles */
-    :focus {
-      outline: none;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--color-focus);
-      outline-offset: 2px;
-    }
-
-    /* Reduced Motion */
-    @media (prefers-reduced-motion: reduce) {
-
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-
-    /* ==========================================================================
-       LAYOUT
-       ========================================================================== */
-    .skip-link {
-      position: absolute;
-      top: -100%;
-      left: var(--space-4);
-      padding: var(--space-2) var(--space-4);
-      background-color: var(--color-focus);
-      color: white;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: var(--radius-md);
-      z-index: 100;
-      transition: top var(--duration-base) var(--ease-out);
-    }
-
-    .skip-link:focus {
-      top: var(--space-4);
-    }
-
-    .app {
-      width: 100%;
-      max-width: 68rem;
-      margin-inline: auto;
-      padding: var(--space-6) var(--space-4);
-    }
-
-    @media (min-width: 768px) {
-      .app {
-        padding: var(--space-10) var(--space-6);
-      }
-    }
-
-    /* ==========================================================================
-       HEADER
-       ========================================================================== */
-    .header {
-      text-align: center;
-      margin-bottom: var(--space-10);
-    }
-
-    .header__title {
-      font-size: clamp(var(--font-2xl), 5vw, var(--font-3xl));
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: var(--space-2);
-      background: linear-gradient(135deg, var(--base-color), var(--complement-color));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .header__description {
-      color: var(--color-text-secondary);
-      max-width: 48ch;
-      margin-inline: auto;
-      margin-bottom: var(--space-4);
-    }
-
-    .header__badge {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-1) var(--space-3);
-      background-color: var(--color-elevated);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-full);
-      font-size: var(--font-xs);
-      color: var(--color-text-secondary);
-    }
-
-    .header__status-dot {
-      width: 6px;
-      height: 6px;
-      background-color: var(--color-success);
-      border-radius: 50%;
-    }
-
-    .header__status-dot.is-error {
-      background-color: var(--color-error);
-    }
-
-    /* ==========================================================================
-       ALERT BANNER
-       ========================================================================== */
-    .alert {
-      display: none;
-      padding: var(--space-4);
-      margin-bottom: var(--space-6);
-      background-color: var(--color-error);
-      color: white;
-      font-weight: 600;
-      text-align: center;
-      border-radius: var(--radius-lg);
-    }
-
-    .alert.is-visible {
-      display: block;
-    }
-
-    /* ==========================================================================
-       CARD COMPONENT
-       ========================================================================== */
-    .card {
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-xl);
-      padding: var(--space-5);
-      margin-bottom: var(--space-6);
-    }
-
-    @media (min-width: 768px) {
-      .card {
-        padding: var(--space-6);
-      }
-    }
-
-    .card__header {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      margin-bottom: var(--space-5);
-    }
-
-    .card__icon {
-      width: 20px;
-      height: 20px;
-      color: var(--color-text-muted);
-      flex-shrink: 0;
-    }
-
-    .card__title {
-      font-size: var(--font-lg);
-      font-weight: 600;
-    }
-
-    /* ==========================================================================
-       CONTROLS SECTION
-       ========================================================================== */
-    .controls {
-      display: grid;
-      gap: var(--space-5);
-      margin-bottom: var(--space-6);
-    }
-
-    @media (min-width: 640px) {
-      .controls {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    /* Field Component */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
-    }
-
-    .field__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .field__label {
-      font-size: var(--font-sm);
-      font-weight: 500;
-    }
-
-    .field__value {
-      font-family: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
-      font-size: var(--font-xs);
-      color: var(--color-text-secondary);
-      background-color: var(--color-elevated);
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      min-width: 4rem;
-      text-align: center;
-    }
-
-    /* Range Slider */
-    .field__slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      background-color: var(--color-elevated);
-      border-radius: var(--radius-full);
-      cursor: pointer;
-    }
-
-    .field__slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      background-color: var(--color-text);
-      border: 3px solid var(--color-surface);
-      border-radius: 50%;
-      cursor: grab;
-      transition: transform var(--duration-fast) var(--ease-out);
-    }
-
-    .field__slider::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
-    .field__slider::-webkit-slider-thumb:active {
-      cursor: grabbing;
-      transform: scale(1.1);
-    }
-
-    .field__slider::-moz-range-thumb {
-      width: 20px;
-      height: 20px;
-      background-color: var(--color-text);
-      border: 3px solid var(--color-surface);
-      border-radius: 50%;
-      cursor: grab;
-      transition: transform var(--duration-fast) var(--ease-out);
-    }
-
-    .field__slider::-moz-range-thumb:hover {
-      transform: scale(1.15);
-    }
-
-    /* Hue Slider Rainbow Background */
-    .field__slider--hue {
-      background: linear-gradient(to right,
-          hsl(0, 80%, 60%),
-          hsl(60, 80%, 60%),
-          hsl(120, 80%, 60%),
-          hsl(180, 80%, 60%),
-          hsl(240, 80%, 60%),
-          hsl(300, 80%, 60%),
-          hsl(360, 80%, 60%));
-    }
-
-    /* Number Input */
-    .field__input {
-      margin-top: var(--space-1);
-      padding: var(--space-2);
-      width: 100%;
-      background-color: var(--color-elevated);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      font-family: ui-monospace, "SF Mono", monospace;
-      font-size: var(--font-sm);
-      text-align: center;
-      transition: border-color var(--duration-base) var(--ease-out);
-    }
-
-    .field__input:focus {
-      border-color: var(--color-focus);
-    }
-
-    /* ==========================================================================
-       PRESETS SECTION
-       ========================================================================== */
-    .presets {
-      padding-top: var(--space-5);
-      border-top: 1px solid var(--color-border);
-    }
-
-    .presets__label {
-      display: block;
-      font-size: var(--font-xs);
-      color: var(--color-text-muted);
-      margin-bottom: var(--space-3);
-    }
-
-    .presets__list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-    }
-
-    .preset-button {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      transition:
-        transform var(--duration-base) var(--ease-out),
-        border-color var(--duration-base) var(--ease-out),
-        box-shadow var(--duration-base) var(--ease-out);
-    }
-
-    .preset-button:hover {
-      transform: scale(1.1);
-    }
-
-    .preset-button[aria-pressed="true"] {
-      border-color: var(--color-text);
-      box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-focus);
-    }
-
-    .preset-button[aria-pressed="true"]::after {
-      content: "✓";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: var(--font-sm);
-      font-weight: 700;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    }
-
-    /* ==========================================================================
-       COLOR SCALE
-       ========================================================================== */
-    .scale {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-      gap: var(--space-2);
-    }
-
-    .swatch {
-      position: relative;
-      aspect-ratio: 1 / 1.2;
-      padding: var(--space-2);
-      border-radius: var(--radius-lg);
-      border: 2px solid transparent;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      text-align: left;
-      transition:
-        transform var(--duration-base) var(--ease-out),
-        border-color var(--duration-base) var(--ease-out),
-        box-shadow var(--duration-base) var(--ease-out);
-      will-change: transform;
-    }
-
-    .swatch:hover,
-    .swatch:focus-visible {
-      transform: translateY(-4px);
-      border-color: currentColor;
-      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.3);
-      z-index: 1;
-    }
-
-    /* Light text for dark backgrounds */
-    .swatch.is-light {
-      color: #111111;
-    }
-
-    /* Dark text for light backgrounds */
-    .swatch.is-dark {
-      color: #f8f8f8;
-    }
-
-    /* Base swatch indicator */
-    .swatch.is-base::before {
-      content: "";
-      position: absolute;
-      top: var(--space-2);
-      right: var(--space-2);
-      width: 6px;
-      height: 6px;
-      background-color: currentColor;
-      border-radius: 50%;
-    }
-
-    /* Swatch Background Colors */
-    .swatch[data-id="tint-4"] {
-      background-color: var(--tint-4);
-    }
-
-    .swatch[data-id="tint-3"] {
-      background-color: var(--tint-3);
-    }
-
-    .swatch[data-id="tint-2"] {
-      background-color: var(--tint-2);
-    }
-
-    .swatch[data-id="tint-1"] {
-      background-color: var(--tint-1);
-    }
-
-    .swatch[data-id="base"] {
-      background-color: var(--base-color);
-    }
-
-    .swatch[data-id="shade-1"] {
-      background-color: var(--shade-1);
-    }
-
-    .swatch[data-id="shade-2"] {
-      background-color: var(--shade-2);
-    }
-
-    .swatch[data-id="shade-3"] {
-      background-color: var(--shade-3);
-    }
-
-    .swatch[data-id="shade-4"] {
-      background-color: var(--shade-4);
-    }
-
-    .swatch__name {
-      font-size: 0.6875rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .swatch__value {
-      font-family: ui-monospace, monospace;
-      font-size: 0.625rem;
-      opacity: 0.75;
-      margin-top: 2px;
-    }
-
-    /* ==========================================================================
-       GRADIENTS SECTION
-       ========================================================================== */
-    .gradients {
-      display: grid;
-      gap: var(--space-4);
-    }
-
-    .gradient__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      margin-bottom: var(--space-2);
-    }
-
-    .gradient__title {
-      font-size: var(--font-sm);
-      font-weight: 500;
-    }
-
-    .gradient__code {
-      font-family: ui-monospace, monospace;
-      font-size: var(--font-xs);
-      color: var(--color-text-muted);
-      background-color: var(--color-elevated);
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-    }
-
-    .gradient__bar {
-      height: 56px;
-      border-radius: var(--radius-lg);
-      background-color: var(--color-elevated);
-    }
-
-    /* ==========================================================================
-       BLEND MODE DEMO
-       ========================================================================== */
-    .blend {
-      isolation: isolate;
-      position: relative;
-      height: 220px;
-      background-color: #f4f4f4;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    .blend__container {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .blend__circle {
-      position: absolute;
-      width: min(110px, 26vw);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      mix-blend-mode: multiply;
-    }
-
-    .blend__circle--cyan {
-      background-color: oklch(75% 0.15 195);
-      transform: translate(-40%, -28%);
-    }
-
-    .blend__circle--magenta {
-      background-color: oklch(68% 0.22 350);
-      transform: translate(40%, -28%);
-    }
-
-    .blend__circle--yellow {
-      background-color: oklch(92% 0.18 100);
-      transform: translate(0%, 40%);
-    }
-
-    /* ==========================================================================
-       ALPHA MIXING DEMO
-       ========================================================================== */
-    .alpha-section {
-      color: var(--base-color);
-    }
-
-    .alpha-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-      gap: var(--space-3);
-    }
-
-    .alpha-item {
-      padding: var(--space-4);
-      background-color: var(--color-elevated);
-      border-radius: var(--radius-lg);
-      text-align: center;
-    }
-
-    .alpha-item__display {
-      font-size: var(--font-2xl);
-      font-weight: 700;
-      line-height: 1;
-      margin-bottom: var(--space-1);
-    }
-
-    .alpha-item__label {
-      font-size: var(--font-xs);
-      color: var(--color-text-muted);
-    }
-
-    /* Alpha Values using color-mix */
-    .alpha-100 {
-      color: currentColor;
-    }
-
-    .alpha-75 {
-      color: color-mix(in srgb, currentColor 75%, transparent);
-    }
-
-    .alpha-50 {
-      color: color-mix(in srgb, currentColor 50%, transparent);
-    }
-
-    .alpha-25 {
-      color: color-mix(in srgb, currentColor 25%, transparent);
-    }
-
-    /* ==========================================================================
-       CODE OUTPUT SECTION
-       ========================================================================== */
-    .code-block {
-      background-color: var(--color-bg);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    .code-block__header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: var(--space-2) var(--space-4);
-      background-color: var(--color-elevated);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .code-block__title {
-      font-size: var(--font-xs);
-      font-weight: 500;
-      color: var(--color-text-secondary);
-    }
-
-    .code-block__copy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      font-size: var(--font-xs);
-      transition:
-        background-color var(--duration-base) var(--ease-out),
-        border-color var(--duration-base) var(--ease-out);
-    }
-
-    .code-block__copy-btn:hover {
-      background-color: var(--color-elevated);
-    }
-
-    .code-block__copy-btn.is-success {
-      background-color: var(--color-success);
-      border-color: var(--color-success);
-      color: white;
-    }
-
-    .code-block__copy-icon {
-      width: 14px;
-      height: 14px;
-    }
-
-    .code-block__body {
-      padding: var(--space-4);
-      overflow-x: auto;
-      max-height: 340px;
-    }
-
-    .code-block__content {
-      font-family: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
-      font-size: var(--font-sm);
-      line-height: 1.6;
-      color: var(--color-text-secondary);
-      white-space: pre;
-      margin: 0;
-    }
-
-    /* ==========================================================================
-       BUTTON COMPONENTS
-       ========================================================================== */
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      margin-top: var(--space-4);
-    }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-4);
-      font-size: var(--font-sm);
-      font-weight: 600;
-      border-radius: var(--radius-md);
-      transition:
-        transform var(--duration-base) var(--ease-out),
-        box-shadow var(--duration-base) var(--ease-out);
-    }
-
-    .button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-
-    .button:active {
-      transform: translateY(0);
-    }
-
-    .button--primary {
-      background-color: var(--base-color);
-      color: #000000;
-    }
-
-    .button--secondary {
-      background-color: var(--color-elevated);
-      border: 1px solid var(--color-border);
-    }
-
-    .button__icon {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* ==========================================================================
-       TOAST NOTIFICATIONS
-       ========================================================================== */
-    .toast {
-      position: fixed;
-      bottom: var(--space-6);
-      left: 50%;
-      transform: translateX(-50%) translateY(calc(100% + 32px));
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      padding: var(--space-3) var(--space-4);
-      background-color: var(--color-elevated);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      font-size: var(--font-sm);
-      font-weight: 500;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
-      z-index: 1000;
-      opacity: 0;
-      visibility: hidden;
-      transition:
-        transform var(--duration-base) var(--ease-bounce),
-        opacity var(--duration-base) var(--ease-out),
-        visibility var(--duration-base) var(--ease-out);
-      max-width: calc(100vw - 32px);
-    }
-
-    .toast.is-visible {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .toast.is-success {
-      background-color: var(--color-success);
-      border-color: var(--color-success);
-      color: white;
-    }
-
-    .toast.is-error {
-      background-color: var(--color-error);
-      border-color: var(--color-error);
-      color: white;
-    }
-
-    .toast__close {
-      padding: 4px;
-      margin: -4px;
-      border-radius: var(--radius-sm);
-      opacity: 0.8;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-
-    .toast__close:hover {
-      opacity: 1;
-    }
-
-    .toast__close-icon {
-      width: 16px;
-      height: 16px;
-      display: block;
-    }
-
-    /* ==========================================================================
-       UTILITY CLASSES
-       ========================================================================== */
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
+  <link rel="canonical" href="https://oathanrex.github.io/chromatic-laboratory/">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
+  <title>Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 
 <body>
-  <!-- Skip Link for Accessibility -->
   <a href="#main" class="skip-link">Skip to main content</a>
 
-  <!-- Main Application -->
-  <main id="main" class="app">
-
-    <!-- Header Section -->
+  <div class="app">
     <header class="header">
-      <h1 class="header__title">Chromatic Laboratory</h1>
-      <p class="header__description">
-        Generate perceptually uniform OKLCH color systems with semantic scales
-        and production-ready CSS tokens.
-      </p>
-      <div class="header__badge">
-        <span class="header__status-dot" id="statusDot"></span>
-        <span id="statusText">Ready</span>
-      </div>
-    </header>
-
-    <!-- Browser Support Alert -->
-    <div class="alert" id="alert" role="alert" aria-live="assertive">
-      ⚠️ Your browser doesn't support OKLCH colors.
-      Please use Chrome 111+, Firefox 113+, or Safari 16.4+
-    </div>
-
-    <!-- Controls Card -->
-    <section class="card" aria-labelledby="controls-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
-        </svg>
-        <h2 class="card__title" id="controls-title">OKLCH Controls</h2>
-      </header>
-
-      <!-- Control Sliders -->
-      <div class="controls">
-        <!-- Lightness Control -->
-        <div class="field">
-          <div class="field__header">
-            <label class="field__label" for="sliderL">Lightness</label>
-            <output class="field__value" id="outputL" for="sliderL">65%</output>
-          </div>
-          <input type="range" id="sliderL" class="field__slider" min="0" max="100" step="1" value="65" aria-describedby="descL">
-          <input type="text" id="inputL" class="field__input" inputmode="numeric" value="65" aria-label="Lightness value" aria-describedby="descL">
-          <span id="descL" class="visually-hidden">Enter a value from 0 to 100 percent</span>
-        </div>
-
-        <!-- Chroma Control -->
-        <div class="field">
-          <div class="field__header">
-            <label class="field__label" for="sliderC">Chroma</label>
-            <output class="field__value" id="outputC" for="sliderC">0.200</output>
-          </div>
-          <input type="range" id="sliderC" class="field__slider" min="0" max="0.4" step="0.005" value="0.2" aria-describedby="descC">
-          <input type="text" id="inputC" class="field__input" inputmode="decimal" value="0.200" aria-label="Chroma value" aria-describedby="descC">
-          <span id="descC" class="visually-hidden">Enter a value from 0 to 0.4</span>
-        </div>
-
-        <!-- Hue Control -->
-        <div class="field">
-          <div class="field__header">
-            <label class="field__label" for="sliderH">Hue</label>
-            <output class="field__value" id="outputH" for="sliderH">165°</output>
-          </div>
-          <input type="range" id="sliderH" class="field__slider field__slider--hue" min="0" max="360" step="1" value="165" aria-describedby="descH">
-          <input type="text" id="inputH" class="field__input" inputmode="numeric" value="165" aria-label="Hue value" aria-describedby="descH">
-          <span id="descH" class="visually-hidden">Enter a value from 0 to 360 degrees</span>
-        </div>
-      </div>
-
-      <!-- Color Presets -->
-      <div class="presets">
-        <span class="presets__label" id="presetsLabel">Quick Presets</span>
-        <div class="presets__list" role="group" aria-labelledby="presetsLabel" id="presetsList">
-          <button type="button" class="preset-button" style="background-color: oklch(65% 0.2 165)" data-l="65" data-c="0.2" data-h="165" aria-label="Teal preset" aria-pressed="true"></button>
-          <button type="button" class="preset-button" style="background-color: oklch(60% 0.22 30)" data-l="60" data-c="0.22" data-h="30" aria-label="Orange preset" aria-pressed="false"></button>
-          <button type="button" class="preset-button" style="background-color: oklch(55% 0.2 280)" data-l="55" data-c="0.2" data-h="280" aria-label="Purple preset" aria-pressed="false"></button>
-          <button type="button" class="preset-button" style="background-color: oklch(68% 0.18 145)" data-l="68" data-c="0.18" data-h="145" aria-label="Green preset" aria-pressed="false"></button>
-          <button type="button" class="preset-button" style="background-color: oklch(58% 0.22 0)" data-l="58" data-c="0.22" data-h="0" aria-label="Red preset" aria-pressed="false"></button>
-          <button type="button" class="preset-button" style="background-color: oklch(62% 0.2 250)" data-l="62" data-c="0.2" data-h="250" aria-label="Blue preset" aria-pressed="false"></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Color Scale Card -->
-    <section class="card" aria-labelledby="scale-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" />
-          <rect x="14" y="3" width="7" height="7" />
-          <rect x="14" y="14" width="7" height="7" />
-          <rect x="3" y="14" width="7" height="7" />
-        </svg>
-        <h2 class="card__title" id="scale-title">Semantic Scale</h2>
-      </header>
-      <div class="scale" id="scaleContainer" role="group" aria-label="Color scale with 9 steps">
-        <!-- Swatches are generated via JavaScript -->
-      </div>
-    </section>
-
-    <!-- Gradients Card -->
-    <section class="card" aria-labelledby="gradients-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <line x1="3" y1="9" x2="21" y2="9" />
-          <line x1="9" y1="21" x2="9" y2="9" />
-        </svg>
-        <h2 class="card__title" id="gradients-title">Hue Interpolation</h2>
-      </header>
-      <div class="gradients">
-        <!-- Shorter Hue -->
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true"></div>
         <div>
-          <div class="gradient__header">
-            <span class="gradient__title">OKLCH Shorter Hue</span>
-            <code class="gradient__code">in oklch shorter hue</code>
-          </div>
-          <div class="gradient__bar" id="gradientShorter" role="img" aria-label="Gradient using shorter hue interpolation"></div>
-        </div>
-
-        <!-- Longer Hue -->
-        <div>
-          <div class="gradient__header">
-            <span class="gradient__title">OKLCH Longer Hue</span>
-            <code class="gradient__code">in oklch longer hue</code>
-          </div>
-          <div class="gradient__bar" id="gradientLonger" role="img" aria-label="Gradient using longer hue interpolation"></div>
-        </div>
-
-        <!-- sRGB Comparison -->
-        <div>
-          <div class="gradient__header">
-            <span class="gradient__title">sRGB (Comparison)</span>
-            <code class="gradient__code">in srgb</code>
-          </div>
-          <div class="gradient__bar" id="gradientSrgb" role="img" aria-label="Gradient using sRGB interpolation"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Blend Mode Card -->
-    <section class="card" aria-labelledby="blend-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-        </svg>
-        <h2 class="card__title" id="blend-title">Blend Mode Demo</h2>
-      </header>
-      <div class="blend" aria-hidden="true">
-        <div class="blend__container">
-          <div class="blend__circle blend__circle--cyan"></div>
-          <div class="blend__circle blend__circle--magenta"></div>
-          <div class="blend__circle blend__circle--yellow"></div>
-        </div>
-      </div>
-      <p class="visually-hidden">
-        Three overlapping circles in cyan, magenta, and yellow colors
-        demonstrating the multiply blend mode.
-      </p>
-    </section>
-
-    <!-- Alpha Mixing Card -->
-    <section class="card alpha-section" aria-labelledby="alpha-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
-        </svg>
-        <h2 class="card__title" id="alpha-title">Alpha Mixing</h2>
-      </header>
-      <div class="alpha-grid">
-        <div class="alpha-item">
-          <div class="alpha-item__display alpha-100">Aa</div>
-          <div class="alpha-item__label">100%</div>
-        </div>
-        <div class="alpha-item">
-          <div class="alpha-item__display alpha-75">Aa</div>
-          <div class="alpha-item__label">75%</div>
-        </div>
-        <div class="alpha-item">
-          <div class="alpha-item__display alpha-50">Aa</div>
-          <div class="alpha-item__label">50%</div>
-        </div>
-        <div class="alpha-item">
-          <div class="alpha-item__display alpha-25">Aa</div>
-          <div class="alpha-item__label">25%</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CSS Tokens Card -->
-    <section class="card" aria-labelledby="tokens-title">
-      <header class="card__header">
-        <svg class="card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-        <h2 class="card__title" id="tokens-title">CSS Tokens</h2>
-      </header>
-
-      <div class="code-block">
-        <div class="code-block__header">
-          <span class="code-block__title">tokens.css</span>
-          <button type="button" class="code-block__copy-btn" id="copyButton">
-            <svg class="code-block__copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-            </svg>
-            <span id="copyButtonText">Copy</span>
-          </button>
-        </div>
-        <div class="code-block__body">
-          <pre class="code-block__content" id="tokensOutput"></pre>
+          <h1 class="brand__title">Chromatic Laboratory</h1>
+          <p class="brand__sub">OKLCH Color System, Display-P3 Gamut &amp; Design Token Workstation</p>
         </div>
       </div>
 
-      <div class="button-group">
-        <button type="button" class="button button--primary" id="downloadButton">
-          <svg class="button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
+      <div class="header__actions">
+        <span id="headerGamutBadge" class="gamut-badge gamut-badge--srgb" aria-live="polite">
+          <span class="gamut-badge__dot" aria-hidden="true"></span>
+          <span id="headerGamutText">sRGB</span>
+        </span>
+        <button type="button" id="previewThemeBtn" class="btn btn--secondary" aria-label="Toggle UI preview theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
-          Download
+          <span id="previewThemeLabel">Preview: Light</span>
         </button>
-        <button type="button" class="button button--secondary" id="shareButton">
-          <svg class="button__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" id="shareBtn" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="18" cy="5" r="3" />
             <circle cx="6" cy="12" r="3" />
             <circle cx="18" cy="19" r="3" />
@@ -1124,864 +59,271 @@
           Share URL
         </button>
       </div>
-    </section>
-  </main>
+    </header>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <span id="toastMessage"></span>
-    <button type="button" class="toast__close" id="toastClose" aria-label="Dismiss notification">
-      <svg class="toast__close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18" />
-        <line x1="6" y1="6" x2="18" y2="18" />
-      </svg>
-    </button>
+    <div id="browserAlert" class="alert" role="alert" hidden>
+      Your browser does not fully support CSS <code>oklch()</code>. Use Chrome 111+, Firefox 113+, Safari 15.4+, or Edge 111+ for native wide-gamut rendering.
+    </div>
+
+    <main id="main" class="workspace">
+      <aside class="sidebar" aria-label="Color Controls">
+        <section class="panel" aria-labelledby="controlsTitle">
+          <div class="panel__head">
+            <h2 id="controlsTitle" class="panel__title">Base Color &amp; Gamut</h2>
+            <select id="scaleGamutSelect" class="select-pill" aria-label="Scale gamut target">
+              <option value="p3">Scale: Display-P3</option>
+              <option value="srgb">Scale: sRGB Safe</option>
+            </select>
+          </div>
+
+          <div class="panel__body">
+            <div class="preview-box">
+              <div id="previewSwatch" class="preview-box__swatch" role="img" aria-label="Selected OKLCH color preview"></div>
+              <div class="preview-box__scrim"></div>
+              <div class="preview-box__chips">
+                <button type="button" id="copyOklchBtn" class="chip-btn" aria-label="Copy OKLCH value">
+                  <span id="oklchText">oklch(0.65 0.16 165)</span>
+                </button>
+                <button type="button" id="copyHexBtn" class="chip-btn" aria-label="Copy sRGB HEX fallback">
+                  <span id="hexText">#00AD84</span>
+                </button>
+                <button type="button" id="copyP3Btn" class="chip-btn" aria-label="Copy Display-P3 CSS value">
+                  <span>P3</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control">
+              <div class="control__head">
+                <label class="control__label" for="sliderL">Lightness (L)</label>
+                <input type="number" id="inputL" class="control__num" min="0" max="1" step="0.005" value="0.65" aria-label="Lightness numeric input">
+              </div>
+              <input type="range" id="sliderL" class="slider slider--l" min="0" max="1" step="0.001" value="0.65">
+            </div>
+
+            <div class="control">
+              <div class="control__head">
+                <label class="control__label" for="sliderC">Chroma (C)</label>
+                <input type="number" id="inputC" class="control__num" min="0" max="0.4" step="0.002" value="0.16" aria-label="Chroma numeric input">
+              </div>
+              <input type="range" id="sliderC" class="slider slider--c" min="0" max="0.4" step="0.001" value="0.16">
+
+              <div class="gamut-panel" aria-live="polite">
+                <div class="gamut-panel__meta">
+                  <span id="gamutStatusLine">Inside sRGB &amp; Display-P3</span>
+                  <span id="gamutMaxLine">sRGB ≤ 0.13 | P3 ≤ 0.18</span>
+                </div>
+                <div class="gamut-meter" aria-hidden="true">
+                  <div id="meterSrgb" class="gamut-meter__srgb"></div>
+                  <div id="meterP3" class="gamut-meter__p3"></div>
+                  <div id="meterCursor" class="gamut-meter__cursor"></div>
+                </div>
+                <div class="gamut-panel__actions">
+                  <button type="button" id="clampSrgbBtn" class="btn btn--secondary btn--xs">Snap to sRGB</button>
+                  <button type="button" id="clampP3Btn" class="btn btn--secondary btn--xs">Snap to P3</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control">
+              <div class="control__head">
+                <label class="control__label" for="sliderH">Hue (H)</label>
+                <input type="number" id="inputH" class="control__num" min="0" max="360" step="0.5" value="165" aria-label="Hue numeric input">
+              </div>
+              <input type="range" id="sliderH" class="slider slider--h" min="0" max="360" step="0.1" value="165">
+            </div>
+
+            <div class="hex-import">
+              <label class="control__label" for="hexInput">Import HEX Color</label>
+              <div class="hex-import__row">
+                <input type="text" id="hexInput" class="input-field" placeholder="#0D6E52" maxlength="9" autocomplete="off" spellcheck="false">
+                <button type="button" id="hexConvertBtn" class="btn btn--primary">Convert</button>
+              </div>
+              <span id="hexError" class="input-msg" role="alert"></span>
+            </div>
+
+            <div class="presets">
+              <span class="control__label">Quick Presets</span>
+              <div id="presetsGrid" class="presets__grid" role="group" aria-label="Color presets">
+                <button type="button" class="preset-btn" style="background: oklch(0.65 0.16 165)" data-l="0.65" data-c="0.16" data-h="165" aria-label="Emerald Teal preset"></button>
+                <button type="button" class="preset-btn" style="background: oklch(0.62 0.21 262)" data-l="0.62" data-c="0.21" data-h="262" aria-label="Indigo preset"></button>
+                <button type="button" class="preset-btn" style="background: oklch(0.66 0.25 32)" data-l="0.66" data-c="0.25" data-h="32" aria-label="Display-P3 Vermilion preset"></button>
+                <button type="button" class="preset-btn" style="background: oklch(0.60 0.24 300)" data-l="0.60" data-c="0.24" data-h="300" aria-label="Violet preset"></button>
+                <button type="button" class="preset-btn" style="background: oklch(0.76 0.22 142)" data-l="0.76" data-c="0.22" data-h="142" aria-label="Display-P3 Electric Green preset"></button>
+                <button type="button" class="preset-btn" style="background: oklch(0.63 0.25 358)" data-l="0.63" data-c="0.25" data-h="358" aria-label="Crimson Rose preset"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <div class="content">
+        <!-- 50-900 Perceptual Scale -->
+        <section aria-labelledby="scaleHeading">
+          <div class="section-head">
+            <h2 id="scaleHeading" class="section-title">Perceptual Scale (50–900)</h2>
+            <span class="section-sub">Click or use Arrow keys to inspect • P3 badge indicates wide-gamut step</span>
+          </div>
+          <div id="scaleStrip" class="scale-strip" role="listbox" aria-label="50 to 900 color scale"></div>
+          <div id="swatchInspector" class="inspector" aria-live="polite"></div>
+        </section>
+
+        <!-- Semantic Tint/Shade Scale -->
+        <section aria-labelledby="semanticHeading">
+          <div class="section-head">
+            <h2 id="semanticHeading" class="section-title">Semantic Mix Scale (Tint &amp; Shade)</h2>
+            <span class="section-sub">Dynamic <code>color-mix(in oklch, ...)</code> tokens — click any step to copy</span>
+          </div>
+          <div id="semanticStrip" class="semantic-strip"></div>
+        </section>
+
+        <!-- Alpha + WCAG Row -->
+        <div class="grid-2">
+          <section aria-labelledby="alphaHeading">
+            <div class="section-head">
+              <h2 id="alphaHeading" class="section-title">Alpha / Opacity Variants</h2>
+              <span class="section-sub">Click to copy OKLCH alpha syntax</span>
+            </div>
+            <div id="alphaGrid" class="alpha-grid" role="list"></div>
+          </section>
+
+          <section aria-labelledby="wcagHeading">
+            <div class="section-head">
+              <h2 id="wcagHeading" class="section-title">WCAG 2.1 Contrast Checker</h2>
+              <span id="wcagTargetLabel" class="section-sub">Selected step 500</span>
+            </div>
+            <div id="wcagGrid" class="wcag-grid" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <!-- Live UI Component Preview -->
+        <section aria-labelledby="uiPreviewHeading">
+          <div class="section-head">
+            <h2 id="uiPreviewHeading" class="section-title">Live UI Component Preview</h2>
+            <span class="section-sub">Buttons, typography, brand &amp; subtle surfaces using generated scale</span>
+          </div>
+          <div id="uiPreviewGrid" class="preview-grid"></div>
+        </section>
+
+        <!-- Hue Interpolation + Blend Mode Lab -->
+        <div class="grid-2">
+          <section aria-labelledby="interpHeading">
+            <div class="section-head">
+              <h2 id="interpHeading" class="section-title">Hue Interpolation</h2>
+              <span class="section-sub">Base → Complement (180°)</span>
+            </div>
+            <div id="interpGrid" class="interp-grid"></div>
+          </section>
+
+          <section aria-labelledby="blendHeading">
+            <div class="section-head">
+              <h2 id="blendHeading" class="section-title">Blend Mode Lab</h2>
+              <div style="display:flex;gap:0.4rem;align-items:center;">
+                <select id="blendModeSelect" class="select-pill" aria-label="Select CSS blend mode">
+                  <option value="multiply">mix-blend: multiply</option>
+                  <option value="screen">mix-blend: screen</option>
+                  <option value="overlay">mix-blend: overlay</option>
+                  <option value="color-dodge">mix-blend: color-dodge</option>
+                  <option value="difference">mix-blend: difference</option>
+                </select>
+                <button type="button" id="blendBgBtn" class="btn btn--secondary btn--xs">Light BG</button>
+              </div>
+            </div>
+            <div id="blendStage" class="blend-stage">
+              <div class="blend-circles">
+                <div id="blendC1" class="blend-circle blend-circle--1"></div>
+                <div id="blendC2" class="blend-circle blend-circle--2"></div>
+                <div id="blendC3" class="blend-circle blend-circle--3"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Token Export Hub -->
+        <section aria-labelledby="exportHeading">
+          <div class="section-head">
+            <h2 id="exportHeading" class="section-title">Export Production Design Tokens</h2>
+            <label class="token-prefix">
+              <span>Token Name:</span>
+              <input type="text" id="tokenPrefixInput" value="brand" maxlength="24" spellcheck="false" aria-label="Token prefix name">
+            </label>
+          </div>
+
+          <div class="export-toolbar">
+            <div id="exportTabs" class="tabs" role="group" aria-label="Export format">
+              <button type="button" class="tab-btn" data-format="tailwind4" aria-pressed="true">Tailwind v4 @theme</button>
+              <button type="button" class="tab-btn" data-format="w3c" aria-pressed="false">W3C Design Tokens</button>
+              <button type="button" class="tab-btn" data-format="css" aria-pressed="false">CSS Variables</button>
+              <button type="button" class="tab-btn" data-format="figma" aria-pressed="false">Figma JSON</button>
+              <button type="button" class="tab-btn" data-format="tailwind3" aria-pressed="false">Tailwind v3</button>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel__head">
+              <span id="exportFilename" class="code-panel__file">theme.css</span>
+              <div style="display:flex;gap:0.4rem;">
+                <button type="button" id="copyExportBtn" class="btn btn--secondary btn--xs">Copy Code</button>
+                <button type="button" id="downloadExportBtn" class="btn btn--primary btn--xs">Download</button>
+              </div>
+            </div>
+            <div class="code-panel__body">
+              <pre><code id="exportCode"></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Use Cases & FAQ -->
+        <section aria-labelledby="useCasesHeading">
+          <div class="section-head">
+            <h2 id="useCasesHeading" class="section-title">Why OKLCH &amp; Display-P3?</h2>
+          </div>
+          <div class="info-card">
+            <p>Traditional HEX and HSL hide perceptual brightness differences — yellow at 50% lightness looks blinding while blue at 50% looks dark. OKLCH aligns lightness directly with human vision and unlocks wide-gamut Display-P3 colors on modern OLED and Retina screens.</p>
+            <ul>
+              <li><strong>Predictable Design Systems:</strong> Every hue at the same OKLCH Lightness shares equal perceived weight, making automated WCAG contrast scales reliable.</li>
+              <li><strong>Tailwind v4 Native Ready:</strong> Export straight into Tailwind v4 CSS-first <code>@theme</code> blocks with zero JavaScript config overhead.</li>
+              <li><strong>W3C Design Tokens (DTCG) Compliant:</strong> Export structured <code>.tokens.json</code> files with OKLCH components, sRGB HEX fallbacks, and Display-P3 gamut metadata.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="faqHeading">
+          <div class="section-head">
+            <h2 id="faqHeading" class="section-title">Frequently Asked Questions (FAQ)</h2>
+          </div>
+          <div class="info-card faq-list">
+            <div class="faq-item">
+              <h3>What does the Display-P3 Gamut Indicator mean?</h3>
+              <p>Standard monitors only display sRGB colors. Modern Apple, Android, and OLED displays support the wider Display-P3 gamut (~25% more vivid colors). Chromatic Laboratory detects whether your color fits inside sRGB, requires Display-P3, or exceeds Display-P3, and lets you snap chroma cleanly to either boundary.</p>
+            </div>
+            <div class="faq-item">
+              <h3>How do I use the Tailwind v4 @theme export?</h3>
+              <p>Paste the generated <code>@theme &#123; ... &#125;</code> block into your main CSS file after <code>@import "tailwindcss";</code>. Utilities like <code>bg-brand-500</code>, <code>text-brand-900</code>, and <code>bg-brand-tint-2</code> become immediately available.</p>
+            </div>
+            <div class="faq-item">
+              <h3>Is OKLCH safe for production websites?</h3>
+              <p>Yes — <code>oklch()</code> and <code>color-mix(in oklch, ...)</code> are supported natively across Chrome 111+, Edge 111+, Firefox 113+, and Safari 15.4+. Every exported token also includes an exact sRGB HEX fallback in W3C DTCG JSON and CSS comments.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Built by <a href="https://oathanrex.github.io/" target="_blank" rel="noopener noreferrer"><strong>Oathan Rex</strong></a> • Zero-dependency client-side tool</span>
+      <nav class="footer__links" aria-label="Oathan Color Suite">
+        <a href="https://oathanrex.github.io/css-studio-pro/" target="_blank" rel="noopener noreferrer">CSS Studio Pro</a>
+        <a href="https://oathanrex.github.io/css-named-colors-explorer/" target="_blank" rel="noopener noreferrer">CSS Named Colors</a>
+        <a href="https://oathanrex.github.io/pro-color-extractor/" target="_blank" rel="noopener noreferrer">Color Extractor</a>
+        <a href="https://github.com/oathanrex/chromatic-laboratory" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </footer>
   </div>
 
-  <script>
-    /**
-     * Chromatic Laboratory - OKLCH Color System Generator
-     * 
-     * A professional tool for generating perceptually uniform color systems
-     * using the OKLCH color space with semantic tint/shade scales.
-     * 
-     * @version 1.0.0
-     * @license MIT
-     */
-    (function() {
-      'use strict';
-      // ========================================================================
-      // CONFIGURATION
-      // ========================================================================
-      /**
-       * Scale configuration for generating tints and shades
-       * Each item defines a step in the semantic color scale
-       */
-      const SCALE_CONFIG = Object.freeze([{
-          id: 'tint-4',
-          name: 'Tint 4',
-          mixPercent: 40,
-          isTint: true
-        },
-        {
-          id: 'tint-3',
-          name: 'Tint 3',
-          mixPercent: 30,
-          isTint: true
-        },
-        {
-          id: 'tint-2',
-          name: 'Tint 2',
-          mixPercent: 20,
-          isTint: true
-        },
-        {
-          id: 'tint-1',
-          name: 'Tint 1',
-          mixPercent: 10,
-          isTint: true
-        },
-        {
-          id: 'base',
-          name: 'Base',
-          mixPercent: 0,
-          isBase: true
-        },
-        {
-          id: 'shade-1',
-          name: 'Shade 1',
-          mixPercent: 10,
-          isShade: true
-        },
-        {
-          id: 'shade-2',
-          name: 'Shade 2',
-          mixPercent: 20,
-          isShade: true
-        },
-        {
-          id: 'shade-3',
-          name: 'Shade 3',
-          mixPercent: 30,
-          isShade: true
-        },
-        {
-          id: 'shade-4',
-          name: 'Shade 4',
-          mixPercent: 40,
-          isShade: true
-        },
-      ]);
-      /**
-       * Application constants
-       */
-      const CONSTANTS = Object.freeze({
-        STORAGE_KEY: 'chromatic-laboratory-v1',
-        TOAST_DURATION: 3200,
-        DEBOUNCE_DELAY: 100,
-        FLOAT_TOLERANCE: 0.001,
-      });
-      /**
-       * Value bounds for OKLCH parameters
-       */
-      const BOUNDS = Object.freeze({
-        lightness: {
-          min: 0,
-          max: 100
-        },
-        chroma: {
-          min: 0,
-          max: 0.4
-        },
-        hue: {
-          min: 0,
-          max: 360
-        },
-      });
-      // ========================================================================
-      // APPLICATION STATE
-      // ========================================================================
-      /**
-       * Central state object for color values
-       */
-      const state = {
-        lightness: 65,
-        chroma: 0.2,
-        hue: 165,
-      };
-      // ========================================================================
-      // DOM ELEMENT CACHE
-      // ========================================================================
-      /**
-       * Cached DOM element references for performance
-       */
-      const elements = {};
-      /**
-       * Cached swatch button references
-       */
-      const swatchElements = [];
-      /**
-       * Cached preset button references
-       */
-      const presetElements = [];
-      // ========================================================================
-      // TIMER REFERENCES
-      // ========================================================================
-      let requestAnimationFrameId = null;
-      let toastTimeoutId = null;
-      let inputDebounceTimeoutId = null;
-      // ========================================================================
-      // UTILITY FUNCTIONS
-      // ========================================================================
-      /**
-       * Gets an element by ID
-       * @param {string} id - Element ID
-       * @returns {HTMLElement|null}
-       */
-      function getElement(id) {
-        return document.getElementById(id);
-      }
-      /**
-       * Clamps a value between min and max bounds
-       * @param {number|string} value - Value to clamp
-       * @param {number} min - Minimum bound
-       * @param {number} max - Maximum bound
-       * @returns {number}
-       */
-      function clamp(value, min, max) {
-        const numericValue = typeof value === 'number' ? value : parseFloat(value);
-        if (Number.isNaN(numericValue)) {
-          return min;
-        }
-        return Math.min(Math.max(numericValue, min), max);
-      }
-      /**
-       * Rounds a number to specified decimal places
-       * @param {number} value - Value to round
-       * @param {number} decimals - Number of decimal places
-       * @returns {number}
-       */
-      function round(value, decimals = 0) {
-        const factor = Math.pow(10, decimals);
-        return Math.round(value * factor) / factor;
-      }
-      /**
-       * Generates an OKLCH color string
-       * @param {number} lightness - Lightness value (0-100)
-       * @param {number} chroma - Chroma value (0-0.4)
-       * @param {number} hue - Hue value (0-360)
-       * @returns {string}
-       */
-      function formatOklch(lightness, chroma, hue) {
-        const l = clamp(lightness, BOUNDS.lightness.min, BOUNDS.lightness.max);
-        const c = clamp(chroma, BOUNDS.chroma.min, BOUNDS.chroma.max);
-        const h = clamp(hue, BOUNDS.hue.min, BOUNDS.hue.max);
-        return `oklch(${l}% ${c.toFixed(3)} ${h})`;
-      }
-      /**
-       * Calculates the complementary hue (opposite on color wheel)
-       * @param {number} hue - Original hue value
-       * @returns {number}
-       */
-      function getComplementaryHue(hue) {
-        return (hue + 180) % 360;
-      }
-      /**
-       * Determines if a swatch needs light or dark text based on background
-       * @param {number} baseLightness - Base lightness value
-       * @param {number} mixPercent - Mix percentage with white/black
-       * @param {boolean} isTint - Whether this is a tint (mixed with white)
-       * @returns {boolean} True if background is light (needs dark text)
-       */
-      function isLightBackground(baseLightness, mixPercent, isTint) {
-        let estimatedLightness = baseLightness;
-        if (isTint) {
-          // Mixing with white increases lightness
-          estimatedLightness = baseLightness + (100 - baseLightness) * (mixPercent / 100);
-        } else if (mixPercent > 0) {
-          // Mixing with black decreases lightness
-          estimatedLightness = baseLightness * (1 - mixPercent / 100);
-        }
-        return estimatedLightness > 58;
-      }
-      /**
-       * Checks if the browser supports OKLCH colors
-       * @returns {boolean}
-       */
-      function checkOklchSupport() {
-        try {
-          const testElement = document.createElement('div');
-          testElement.style.color = 'oklch(50% 0.2 180)';
-          return testElement.style.color !== '';
-        } catch (error) {
-          return false;
-        }
-      }
-      /**
-       * Compares two floating point numbers for equality within tolerance
-       * @param {number} a - First number
-       * @param {number} b - Second number
-       * @returns {boolean}
-       */
-      function floatsAreEqual(a, b) {
-        return Math.abs(a - b) <= CONSTANTS.FLOAT_TOLERANCE;
-      }
-      // ========================================================================
-      // LOCAL STORAGE FUNCTIONS
-      // ========================================================================
-      /**
-       * Saves current state to localStorage
-       */
-      function saveState() {
-        try {
-          const data = JSON.stringify({
-            lightness: state.lightness,
-            chroma: round(state.chroma, 3),
-            hue: state.hue,
-            version: 1,
-          });
-          localStorage.setItem(CONSTANTS.STORAGE_KEY, data);
-        } catch (error) {
-          // localStorage unavailable - fail silently
-          console.warn('Could not save state to localStorage:', error);
-        }
-      }
-      /**
-       * Loads state from localStorage
-       * @returns {boolean} True if state was loaded successfully
-       */
-      function loadState() {
-        try {
-          const data = localStorage.getItem(CONSTANTS.STORAGE_KEY);
-          if (!data) {
-            return false;
-          }
-          const parsed = JSON.parse(data);
-          if (typeof parsed !== 'object' || parsed === null) {
-            return false;
-          }
-          state.lightness = clamp(parsed.lightness, BOUNDS.lightness.min, BOUNDS.lightness.max);
-          state.chroma = clamp(parsed.chroma, BOUNDS.chroma.min, BOUNDS.chroma.max);
-          state.hue = clamp(parsed.hue, BOUNDS.hue.min, BOUNDS.hue.max);
-          return true;
-        } catch (error) {
-          console.warn('Could not load state from localStorage:', error);
-          return false;
-        }
-      }
-      /**
-       * Loads state from URL query parameters
-       * @returns {boolean} True if any parameters were found and applied
-       */
-      function loadStateFromUrl() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          let foundParams = false;
-          if (params.has('l')) {
-            const value = parseFloat(params.get('l'));
-            if (!Number.isNaN(value)) {
-              state.lightness = clamp(round(value), BOUNDS.lightness.min, BOUNDS.lightness.max);
-              foundParams = true;
-            }
-          }
-          if (params.has('c')) {
-            const value = parseFloat(params.get('c'));
-            if (!Number.isNaN(value)) {
-              state.chroma = clamp(round(value, 3), BOUNDS.chroma.min, BOUNDS.chroma.max);
-              foundParams = true;
-            }
-          }
-          if (params.has('h')) {
-            const value = parseFloat(params.get('h'));
-            if (!Number.isNaN(value)) {
-              state.hue = clamp(round(value), BOUNDS.hue.min, BOUNDS.hue.max);
-              foundParams = true;
-            }
-          }
-          return foundParams;
-        } catch (error) {
-          console.warn('Could not parse URL parameters:', error);
-          return false;
-        }
-      }
-      /**
-       * Generates a shareable URL with current state
-       * @returns {string}
-       */
-      function generateShareUrl() {
-        const url = new URL(window.location.href);
-        url.search = '';
-        url.searchParams.set('l', String(state.lightness));
-        url.searchParams.set('c', String(round(state.chroma, 3)));
-        url.searchParams.set('h', String(state.hue));
-        return url.toString();
-      }
-      // ========================================================================
-      // CLIPBOARD FUNCTIONS
-      // ========================================================================
-      /**
-       * Copies text to clipboard with fallback for older browsers
-       * @param {string} text - Text to copy
-       * @returns {Promise<boolean>}
-       */
-      async function copyToClipboard(text) {
-        try {
-          // Modern Clipboard API
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-            return true;
-          }
-          // Fallback for older browsers or insecure contexts
-          const textarea = document.createElement('textarea');
-          textarea.value = text;
-          textarea.setAttribute('readonly', '');
-          textarea.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none';
-          document.body.appendChild(textarea);
-          textarea.select();
-          textarea.setSelectionRange(0, text.length);
-          const success = document.execCommand('copy');
-          document.body.removeChild(textarea);
-          return success;
-        } catch (error) {
-          console.error('Failed to copy to clipboard:', error);
-          return false;
-        }
-      }
-      // ========================================================================
-      // FILE DOWNLOAD FUNCTION
-      // ========================================================================
-      /**
-       * Downloads content as a file
-       * @param {string} content - File content
-       * @param {string} filename - Name of the file
-       * @returns {boolean}
-       */
-      function downloadFile(content, filename) {
-        try {
-          const blob = new Blob([content], {
-            type: 'text/css;charset=utf-8'
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = filename;
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          // Cleanup with delay for iOS Safari compatibility
-          setTimeout(() => {
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-          }, 100);
-          return true;
-        } catch (error) {
-          console.error('Failed to download file:', error);
-          return false;
-        }
-      }
-      // ========================================================================
-      // TOAST NOTIFICATION FUNCTIONS
-      // ========================================================================
-      /**
-       * Shows a toast notification
-       * @param {string} message - Message to display
-       * @param {'success'|'error'} type - Toast type
-       */
-      function showToast(message, type = 'success') {
-        // Clear any existing timeout
-        if (toastTimeoutId) {
-          clearTimeout(toastTimeoutId);
-          toastTimeoutId = null;
-        }
-        // Update toast content and show
-        elements.toastMessage.textContent = message;
-        elements.toast.className = `toast is-visible is-${type}`;
-        // Auto-hide after duration
-        toastTimeoutId = setTimeout(hideToast, CONSTANTS.TOAST_DURATION);
-      }
-      /**
-       * Hides the toast notification
-       */
-      function hideToast() {
-        if (toastTimeoutId) {
-          clearTimeout(toastTimeoutId);
-          toastTimeoutId = null;
-        }
-        elements.toast.className = 'toast';
-      }
-      // ========================================================================
-      // TOKEN GENERATION
-      // ========================================================================
-      /**
-       * Generates CSS token string for export
-       * @returns {string}
-       */
-      function generateTokens() {
-        const baseColor = formatOklch(state.lightness, state.chroma, state.hue);
-        return `/* ==========================================================================
-   OKLCH Color System
-   Chromatic Laboratory by Oathan Rex
-   
-   Base Color: ${baseColor}
-   ========================================================================== */
+  <div id="toast" class="toast" role="status" aria-live="polite" data-open="false"></div>
 
-:root {
-  /* Base Color */
-  --color-base: ${baseColor};
-
-  /* Tint Scale (Base mixed with white) */
-  --color-tint-1: color-mix(in oklch, var(--color-base) 90%, white);
-  --color-tint-2: color-mix(in oklch, var(--color-base) 80%, white);
-  --color-tint-3: color-mix(in oklch, var(--color-base) 70%, white);
-  --color-tint-4: color-mix(in oklch, var(--color-base) 60%, white);
-
-  /* Shade Scale (Base mixed with black) */
-  --color-shade-1: color-mix(in oklch, var(--color-base) 90%, black);
-  --color-shade-2: color-mix(in oklch, var(--color-base) 80%, black);
-  --color-shade-3: color-mix(in oklch, var(--color-base) 70%, black);
-  --color-shade-4: color-mix(in oklch, var(--color-base) 60%, black);
-
-  /* Alpha Variants */
-  --color-alpha-75: color-mix(in srgb, var(--color-base) 75%, transparent);
-  --color-alpha-50: color-mix(in srgb, var(--color-base) 50%, transparent);
-  --color-alpha-25: color-mix(in srgb, var(--color-base) 25%, transparent);
-}`;
-      }
-      // ========================================================================
-      // RENDERING FUNCTIONS
-      // ========================================================================
-      /**
-       * Schedules a render on the next animation frame
-       */
-      function scheduleRender() {
-        if (requestAnimationFrameId !== null) {
-          cancelAnimationFrame(requestAnimationFrameId);
-        }
-        requestAnimationFrameId = requestAnimationFrame(() => {
-          requestAnimationFrameId = null;
-          render();
-        });
-      }
-      /**
-       * Main render function - updates all UI elements
-       */
-      function render() {
-        try {
-          const {
-            lightness,
-            chroma,
-            hue
-          } = state;
-          const root = document.documentElement;
-          // Generate color values
-          const baseColor = formatOklch(lightness, chroma, hue);
-          const complementColor = formatOklch(lightness, chroma, getComplementaryHue(hue));
-          // Update CSS custom properties
-          root.style.setProperty('--base-color', baseColor);
-          root.style.setProperty('--complement-color', complementColor);
-          // Update output displays
-          elements.outputL.textContent = `${lightness}%`;
-          elements.outputC.textContent = chroma.toFixed(3);
-          elements.outputH.textContent = `${hue}°`;
-          // Update gradient backgrounds
-          elements.gradientShorter.style.background =
-            `linear-gradient(in oklch shorter hue to right, ${baseColor}, ${complementColor})`;
-          elements.gradientLonger.style.background =
-            `linear-gradient(in oklch longer hue to right, ${baseColor}, ${complementColor})`;
-          elements.gradientSrgb.style.background =
-            `linear-gradient(in srgb to right, ${baseColor}, ${complementColor})`;
-          // Update tokens output
-          elements.tokensOutput.textContent = generateTokens();
-          // Update swatch text colors based on background lightness
-          swatchElements.forEach((element, index) => {
-            const config = SCALE_CONFIG[index];
-            const needsLightText = !isLightBackground(lightness, config.mixPercent, config.isTint);
-            element.classList.toggle('is-light', !needsLightText);
-            element.classList.toggle('is-dark', needsLightText);
-          });
-          // Save state to localStorage
-          saveState();
-        } catch (error) {
-          console.error('Render error:', error);
-        }
-      }
-      /**
-       * Builds the color scale swatch elements
-       */
-      function buildScaleSwatches() {
-        const fragment = document.createDocumentFragment();
-        SCALE_CONFIG.forEach((config) => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'swatch' + (config.isBase ? ' is-base' : '');
-          button.dataset.id = config.id;
-          button.setAttribute('aria-label', `${config.name}, click to copy CSS variable`);
-          const nameElement = document.createElement('span');
-          nameElement.className = 'swatch__name';
-          nameElement.textContent = config.name;
-          const valueElement = document.createElement('span');
-          valueElement.className = 'swatch__value';
-          valueElement.textContent = config.mixPercent > 0 ? `${config.mixPercent}%` : '—';
-          button.appendChild(nameElement);
-          button.appendChild(valueElement);
-          fragment.appendChild(button);
-          swatchElements.push(button);
-        });
-        elements.scaleContainer.appendChild(fragment);
-      }
-      /**
-       * Syncs control inputs with current state
-       */
-      function syncControls() {
-        elements.sliderL.value = String(state.lightness);
-        elements.sliderC.value = String(state.chroma);
-        elements.sliderH.value = String(state.hue);
-        elements.inputL.value = String(state.lightness);
-        elements.inputC.value = state.chroma.toFixed(3);
-        elements.inputH.value = String(state.hue);
-      }
-      /**
-       * Syncs preset button states
-       */
-      function syncPresets() {
-        presetElements.forEach((button) => {
-          const presetL = parseFloat(button.dataset.l);
-          const presetC = parseFloat(button.dataset.c);
-          const presetH = parseFloat(button.dataset.h);
-          const isMatch =
-            state.lightness === presetL &&
-            floatsAreEqual(state.chroma, presetC) &&
-            state.hue === presetH;
-          button.setAttribute('aria-pressed', String(isMatch));
-        });
-      }
-      // ========================================================================
-      // EVENT HANDLERS
-      // ========================================================================
-      /**
-       * Handles slider input events
-       * @param {Event} event
-       */
-      function handleSliderInput(event) {
-        const slider = event.target;
-        const value = parseFloat(slider.value);
-        switch (slider.id) {
-          case 'sliderL':
-            state.lightness = clamp(round(value), BOUNDS.lightness.min, BOUNDS.lightness.max);
-            elements.inputL.value = String(state.lightness);
-            break;
-          case 'sliderC':
-            state.chroma = clamp(round(value, 3), BOUNDS.chroma.min, BOUNDS.chroma.max);
-            elements.inputC.value = state.chroma.toFixed(3);
-            break;
-          case 'sliderH':
-            state.hue = clamp(round(value), BOUNDS.hue.min, BOUNDS.hue.max);
-            elements.inputH.value = String(state.hue);
-            break;
-        }
-        syncPresets();
-        scheduleRender();
-      }
-      /**
-       * Handles number input events with debouncing
-       * @param {Event} event
-       */
-      function handleNumberInput(event) {
-        if (inputDebounceTimeoutId) {
-          clearTimeout(inputDebounceTimeoutId);
-        }
-        inputDebounceTimeoutId = setTimeout(() => {
-          inputDebounceTimeoutId = null;
-          processNumberInput(event.target);
-        }, CONSTANTS.DEBOUNCE_DELAY);
-      }
-      /**
-       * Processes number input value
-       * @param {HTMLInputElement} input
-       */
-      function processNumberInput(input) {
-        // Sanitize input - remove non-numeric characters except decimal and minus
-        const sanitized = input.value.replace(/[^\d.\-]/g, '').trim();
-        if (!sanitized || sanitized === '-' || sanitized === '.') {
-          return;
-        }
-        const value = parseFloat(sanitized);
-        if (Number.isNaN(value)) {
-          return;
-        }
-        switch (input.id) {
-          case 'inputL':
-            state.lightness = clamp(round(value), BOUNDS.lightness.min, BOUNDS.lightness.max);
-            elements.sliderL.value = String(state.lightness);
-            break;
-          case 'inputC':
-            state.chroma = clamp(round(value, 3), BOUNDS.chroma.min, BOUNDS.chroma.max);
-            elements.sliderC.value = String(state.chroma);
-            break;
-          case 'inputH':
-            state.hue = clamp(round(value), BOUNDS.hue.min, BOUNDS.hue.max);
-            elements.sliderH.value = String(state.hue);
-            break;
-        }
-        syncPresets();
-        scheduleRender();
-      }
-      /**
-       * Handles number input blur events
-       * @param {Event} event
-       */
-      function handleNumberBlur(event) {
-        // Clear any pending debounce
-        if (inputDebounceTimeoutId) {
-          clearTimeout(inputDebounceTimeoutId);
-          inputDebounceTimeoutId = null;
-        }
-        const input = event.target;
-        // Process the input first
-        processNumberInput(input);
-        // Then ensure the display value is clean
-        switch (input.id) {
-          case 'inputL':
-            input.value = String(state.lightness);
-            break;
-          case 'inputC':
-            input.value = state.chroma.toFixed(3);
-            break;
-          case 'inputH':
-            input.value = String(state.hue);
-            break;
-        }
-      }
-      /**
-       * Handles preset button clicks
-       * @param {Event} event
-       */
-      function handlePresetClick(event) {
-        const button = event.target.closest('.preset-button');
-        if (!button) {
-          return;
-        }
-        state.lightness = parseFloat(button.dataset.l);
-        state.chroma = parseFloat(button.dataset.c);
-        state.hue = parseFloat(button.dataset.h);
-        syncControls();
-        syncPresets();
-        scheduleRender();
-      }
-      /**
-       * Handles swatch click events
-       * @param {Event} event
-       */
-      async function handleSwatchClick(event) {
-        const button = event.target.closest('.swatch');
-        if (!button) {
-          return;
-        }
-        const scaleId = button.dataset.id;
-        const variableName = scaleId === 'base' ? '--color-base' : `--color-${scaleId}`;
-        const value = `var(${variableName})`;
-        const success = await copyToClipboard(value);
-        showToast(
-          success ? `Copied ${value}` : 'Failed to copy',
-          success ? 'success' : 'error'
-        );
-      }
-      /**
-       * Handles copy button click
-       */
-      async function handleCopyClick() {
-        const tokens = generateTokens();
-        const success = await copyToClipboard(tokens);
-        if (success) {
-          elements.copyButton.classList.add('is-success');
-          elements.copyButtonText.textContent = 'Copied!';
-          showToast('CSS tokens copied to clipboard');
-          setTimeout(() => {
-            elements.copyButton.classList.remove('is-success');
-            elements.copyButtonText.textContent = 'Copy';
-          }, 2000);
-        } else {
-          showToast('Failed to copy', 'error');
-        }
-      }
-      /**
-       * Handles download button click
-       */
-      function handleDownloadClick() {
-        const tokens = generateTokens();
-        const filename = `oklch-tokens-h${state.hue}.css`;
-        const success = downloadFile(tokens, filename);
-        showToast(
-          success ? `Downloaded ${filename}` : 'Download failed',
-          success ? 'success' : 'error'
-        );
-      }
-      /**
-       * Handles share button click
-       */
-      async function handleShareClick() {
-        const url = generateShareUrl();
-        const success = await copyToClipboard(url);
-        showToast(
-          success ? 'Share URL copied to clipboard' : 'Failed to copy URL',
-          success ? 'success' : 'error'
-        );
-      }
-      // ========================================================================
-      // INITIALIZATION
-      // ========================================================================
-      /**
-       * Caches DOM element references
-       */
-      function cacheElements() {
-        elements.alert = getElement('alert');
-        elements.statusDot = getElement('statusDot');
-        elements.statusText = getElement('statusText');
-        elements.sliderL = getElement('sliderL');
-        elements.sliderC = getElement('sliderC');
-        elements.sliderH = getElement('sliderH');
-        elements.inputL = getElement('inputL');
-        elements.inputC = getElement('inputC');
-        elements.inputH = getElement('inputH');
-        elements.outputL = getElement('outputL');
-        elements.outputC = getElement('outputC');
-        elements.outputH = getElement('outputH');
-        elements.presetsList = getElement('presetsList');
-        elements.scaleContainer = getElement('scaleContainer');
-        elements.gradientShorter = getElement('gradientShorter');
-        elements.gradientLonger = getElement('gradientLonger');
-        elements.gradientSrgb = getElement('gradientSrgb');
-        elements.tokensOutput = getElement('tokensOutput');
-        elements.copyButton = getElement('copyButton');
-        elements.copyButtonText = getElement('copyButtonText');
-        elements.downloadButton = getElement('downloadButton');
-        elements.shareButton = getElement('shareButton');
-        elements.toast = getElement('toast');
-        elements.toastMessage = getElement('toastMessage');
-        elements.toastClose = getElement('toastClose');
-        // Cache preset buttons
-        const presetButtons = elements.presetsList.querySelectorAll('.preset-button');
-        presetButtons.forEach((button) => {
-          presetElements.push(button);
-        });
-      }
-      /**
-       * Attaches event listeners
-       */
-      function attachEventListeners() {
-        // Slider inputs (passive for better scroll performance)
-        elements.sliderL.addEventListener('input', handleSliderInput, {
-          passive: true
-        });
-        elements.sliderC.addEventListener('input', handleSliderInput, {
-          passive: true
-        });
-        elements.sliderH.addEventListener('input', handleSliderInput, {
-          passive: true
-        });
-        // Number inputs
-        elements.inputL.addEventListener('input', handleNumberInput);
-        elements.inputC.addEventListener('input', handleNumberInput);
-        elements.inputH.addEventListener('input', handleNumberInput);
-        elements.inputL.addEventListener('blur', handleNumberBlur);
-        elements.inputC.addEventListener('blur', handleNumberBlur);
-        elements.inputH.addEventListener('blur', handleNumberBlur);
-        // Preset buttons (event delegation)
-        elements.presetsList.addEventListener('click', handlePresetClick);
-        // Scale swatches (event delegation)
-        elements.scaleContainer.addEventListener('click', handleSwatchClick);
-        // Action buttons
-        elements.copyButton.addEventListener('click', handleCopyClick);
-        elements.downloadButton.addEventListener('click', handleDownloadClick);
-        elements.shareButton.addEventListener('click', handleShareClick);
-        // Toast close button
-        elements.toastClose.addEventListener('click', hideToast);
-      }
-      /**
-       * Main initialization function
-       */
-      function initialize() {
-        // Cache DOM elements
-        cacheElements();
-        // Check OKLCH support
-        if (!checkOklchSupport()) {
-          elements.alert.classList.add('is-visible');
-          elements.statusDot.classList.add('is-error');
-          elements.statusText.textContent = 'Unsupported';
-        }
-        // Load state (URL params take priority over localStorage)
-        const hasUrlParams = loadStateFromUrl();
-        if (!hasUrlParams) {
-          loadState();
-        }
-        // Build UI
-        buildScaleSwatches();
-        // Sync controls with state
-        syncControls();
-        syncPresets();
-        // Initial render
-        render();
-        // Attach event listeners
-        attachEventListeners();
-        // Log initialization
-        console.log('Chromatic Laboratory initialized', {
-          lightness: state.lightness,
-          chroma: state.chroma,
-          hue: state.hue,
-          oklchSupported: checkOklchSupport(),
-        });
-      }
-      // ========================================================================
-      // BOOTSTRAP
-      // ========================================================================
-      // Start application when DOM is ready
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initialize);
-      } else {
-        initialize();
-      }
-    })();
-  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 
 </html>
