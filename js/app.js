@@ -182,6 +182,10 @@ function renderSidebar() {
   $('previewSwatch').style.backgroundColor = oklchCss;
   $('oklchText').textContent = oklchCss;
   $('hexText').textContent = hex;
+  const ring = $('hexPickerRing');
+  const nativePicker = $('nativeHexPicker');
+  if (ring) ring.style.backgroundColor = hex;
+  if (nativePicker && /^#[0-9a-f]{6}$/i.test(hex)) nativePicker.value = hex;
 
   $('sliderL').value = String(l);
   if (document.activeElement !== $('inputL')) $('inputL').value = String(round(l, 3));
@@ -739,6 +743,18 @@ function bindEvents() {
   $('hexInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') convertHex();
   });
+  const nativeHexPicker = $('nativeHexPicker');
+  if (nativeHexPicker) {
+    nativeHexPicker.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (isValidHex(val)) {
+        $('hexInput').value = val.toUpperCase();
+        $('hexError').textContent = '';
+        state.color = hexToOklch(val);
+        scheduleRender();
+      }
+    });
+  }
 
   $('presetsGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('.preset-btn');

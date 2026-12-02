@@ -642,8 +642,43 @@ a {
 
 .hex-import__row {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
   margin-top: 0.4rem;
+}
+
+.color-ring-picker {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25), 0 3px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  overflow: hidden;
+  background: #0d9488;
+  transition: transform 0.15s ease;
+}
+
+.color-ring-picker:hover {
+  transform: scale(1.08);
+}
+
+.color-ring-picker:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.color-ring-picker input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .input-field {
