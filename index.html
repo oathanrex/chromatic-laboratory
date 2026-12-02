@@ -7,9 +7,70 @@
   <meta name="description"
     content="Chromatic Laboratory: Perceptually uniform OKLCH color system generator with Display-P3 gamut indicator, semantic scales, WCAG contrast auditing, Tailwind v4 @theme, and W3C Design Tokens JSON.">
   <meta name="author" content="Oathan Rex">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#08080c">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://oathanrex.github.io/chromatic-laboratory/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator">
+  <meta property="og:description"
+    content="Generate perceptually uniform 50–900 OKLCH color scales, inspect Display-P3 gamut boundaries, check WCAG 2.1 contrast, and export Tailwind v4 @theme &amp; W3C Design Tokens JSON.">
+  <meta property="og:url" content="https://oathanrex.github.io/chromatic-laboratory/">
+  <meta property="og:image" content="https://oathanrex.github.io/chromatic-laboratory/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Chromatic Laboratory — OKLCH Color System &amp; Display-P3 Generator">
+  <meta name="twitter:description"
+    content="OKLCH 50–900 palette generator with Display-P3 gamut meter, WCAG 2.1 checker, Tailwind v4 @theme &amp; W3C DTCG JSON export.">
+  <meta name="twitter:image" content="https://oathanrex.github.io/chromatic-laboratory/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Chromatic Laboratory",
+        "url": "https://oathanrex.github.io/chromatic-laboratory/",
+        "description": "Zero-dependency OKLCH color system generator with Display-P3 gamut boundary meter, semantic color-mix() scale, WCAG 2.1 contrast checker, Tailwind v4 @theme, and W3C Design Tokens JSON export.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "screenshot": "https://oathanrex.github.io/chromatic-laboratory/og-image.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Person", "name": "Oathan Rex", "url": "https://oathanrex.github.io/" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does the Display-P3 Gamut Indicator mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Modern Apple, Android, and OLED displays support the wider Display-P3 gamut (~25% more vivid colors than sRGB). Chromatic Laboratory detects whether your color fits inside sRGB, requires Display-P3, or exceeds Display-P3, and lets you snap chroma cleanly to either boundary."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I use the Tailwind v4 @theme export?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Paste the generated @theme block into your main CSS file after @import \"tailwindcss\";. Utilities like bg-brand-500, text-brand-900, and bg-brand-tint-2 become immediately available."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is OKLCH safe for production websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — oklch() and color-mix(in oklch, ...) are supported natively across Chrome 111+, Edge 111+, Firefox 113+, and Safari 15.4+. Every exported token also includes an exact sRGB HEX fallback in W3C DTCG JSON and CSS comments."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
   <title>Chromatic Laboratory — OKLCH Color System, P3 Gamut &amp; Tailwind v4 Token Generator</title>
